@@ -153,6 +153,26 @@ nex workspace list [--json] [--no-header]
 nex pane id
 ```
 
+### Message delivery invariant
+
+For ordinary commands, prompts, and follow-up instructions, use `nex pane send`
+without `--bare`. The non-bare form appends Enter and submits the text; a successful
+`pane send --bare` only proves that the text was inserted into the target PTY.
+
+Reserve `--bare` for intentional multi-step composition. Every such flow must end
+with an explicit submission:
+
+```bash
+nex pane send --bare --target <pane> "<text>"
+nex pane send-key --target <pane> enter
+```
+
+After sending an important instruction, capture the target pane and verify that the
+message left the input buffer and began a new agent turn or received an
+acknowledgement. Text still visible in the composer, including a “tab to queue
+message” prompt, has not been delivered. Submit Enter once and capture again; do not
+blindly resend the text, which can create duplicate work.
+
 ### Keep the layout readable (grid + prominent coordinator)
 
 `nex pane split` always bisects the target pane 50/50 with no
